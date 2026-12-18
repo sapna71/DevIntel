@@ -1,19 +1,30 @@
 'use client'
 
+import { useState } from 'react'
+import type { FormEvent } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Check, ChevronsUpDown, FolderGit2 } from 'lucide-react'
+import { ArrowRight, Check, ChevronsUpDown, FolderGit2, Plus, Link2 } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog'
 import { repos } from '@/lib/devintel-data'
 import { cn } from '@/lib/utils'
 import { navItems } from './nav-items'
 import { useRepo } from './repo-context'
 import { Button } from '../ui/button'
+import { Input } from '@/components/ui/input'
 
 export function Logo() {
   return (
@@ -57,6 +68,78 @@ export function RepoSwitcher() {
         ))}
       </DropdownMenuContent>
     </DropdownMenu>
+  )
+}
+
+export function RepoAdder() {
+  const [url, setUrl] = useState('')
+  const [touched, setTouched] = useState(false)
+
+  const isValid = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/.test(url.trim())
+  const showError = touched && url.trim().length > 0 && !isValid
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+      event.preventDefault()
+      setTouched(true)
+      if (!isValid) return
+      // Intentionally not wired to any API call - Phase 2 will own that.
+      console.log('Analyze repository:', url.trim())
+    }
+  return (
+    <Dialog>
+      <DialogTrigger
+        render={
+          <Button variant="outline" size="icon" className="h-12 w-10 shrink-0">
+            <Plus className="size-5" />
+          </Button>
+        }
+      />
+
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Add repository</DialogTitle>
+          <DialogDescription>
+            Enter the GitHub repository URL you want to add.
+          </DialogDescription>
+        </DialogHeader>
+
+        {<form onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
+          <label htmlFor="repo-url" className="text-sm font-medium">
+            GitHub repository URL
+          </label>
+          <div className="relative">
+            <Link2 className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <Input
+              id="repo-url"
+              name="repoUrl"
+              type="url"
+              inputMode="url"
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="https://github.com/username/repository"
+              value={url}
+              onChange={(event) => setUrl(event.target.value)}
+              onBlur={() => setTouched(true)}
+              aria-invalid={showError}
+              aria-describedby={showError ? 'repo-url-error' : 'repo-url-hint'}
+              className="pl-9"
+            />
+          </div>
+
+          {showError && (
+            <p id="repo-url-error" className="text-xs text-destructive">
+              Enter a valid GitHub repository URL, like https://github.com/vercel/next.js.
+            </p>
+          )}
+
+          <Button type="submit" size="lg" className="mt-1 w-full" disabled={url.trim().length === 0}>
+            Analyze repository
+            <ArrowRight className="size-4" aria-hidden />
+          </Button>
+        </form>}
+
+      </DialogContent>
+    </Dialog>
   )
 }
 
@@ -114,7 +197,10 @@ export function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col gap-6 p-4">
       <Logo />
-      <RepoSwitcher />
+      <div className="flex items-center gap-2">
+        <RepoSwitcher />
+        <RepoAdder />
+      </div>
       <div className="flex flex-col gap-2">
         <span className="px-2.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Analysis</span>
         <SidebarNav onNavigate={onNavigate} />
