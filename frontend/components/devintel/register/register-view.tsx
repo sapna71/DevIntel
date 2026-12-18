@@ -41,10 +41,6 @@ export function RegisterView() {
               <label htmlFor="confirm-password" className="text-sm font-medium">Confirm password</label>
               <Input id="confirm-password" name="confirmPassword" type="password" autoComplete="new-password" required />
             </div>
-            <label htmlFor="terms" className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Checkbox id="terms" name="terms" required />
-              <span>I agree to the terms and conditions.</span>
-            </label>
             <Button type="submit" size="lg" className="mt-1 w-full">Create account</Button>
           </form>
 
