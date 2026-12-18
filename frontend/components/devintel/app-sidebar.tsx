@@ -13,6 +13,7 @@ import { repos } from '@/lib/devintel-data'
 import { cn } from '@/lib/utils'
 import { navItems } from './nav-items'
 import { useRepo } from './repo-context'
+import { Button } from '../ui/button'
 
 export function Logo() {
   return (
@@ -107,6 +108,9 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 
 export function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
   const { data } = useRepo()
+  function handleLogout() {
+    // TODO: Implement logout when authentication is integrated.
+  }
   return (
     <div className="flex h-full flex-col gap-6 p-4">
       <Logo />
@@ -132,6 +136,9 @@ export function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
           <span className="font-mono">intel-v4</span>
         </div>
       </div>
+      <Button onClick={handleLogout}>
+        Logout
+      </Button>
     </div>
   )
 }
